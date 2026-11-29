@@ -2,34 +2,11 @@ import { useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import { profile, pages, about, skills, projects, upcomingProjects, education } from './data.js'
 import { skillIcon, fallbackIcon, groupIcon, groupFallback } from './skillIcons.jsx'
-import { FaGithub, FaLinkedinIn, FaEnvelope, FaPhone, FaLocationDot, FaPaperPlane } from 'react-icons/fa6'
+import { FaGithub, FaLinkedinIn, FaEnvelope, FaPhone, FaLocationDot, FaPaperPlane, FaXmark } from 'react-icons/fa6'
 
-/* ---------- tiny hash router: #/about shows only the About page ---------- */
-/* ---------- tiny hash router: #/projects/contextapi opens a project ---------- */
-const readRoute = () => {
-  const [id = '', sub = ''] = window.location.hash.replace(/^#\/?/, '').split('/')
-  const page = pages.some((p) => p.id === id) ? id : pages[0].id
-  return { page, sub: page === 'projects' ? sub : '' }
-}
-
-function useRoute() {
-  const [route, setRoute] = useState(readRoute)
-  useEffect(() => {
-    const on = () => { setRoute(readRoute()); window.scrollTo(0, 0) }
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
-  }, [])
-  useEffect(() => {
-    const label = pages.find((p) => p.id === route.page)?.label
-    const proj = route.sub && projects.find((p) => p.slug === route.sub)
-    document.title = `${proj ? proj.name : label} | ${profile.name}`
-  }, [route])
-  return route
-}
-
-const linkCls = 'underline decoration-sun decoration-4 underline-offset-4 hover:decoration-navy min-h-[44px] inline-flex items-center'
-const btnPrimary = 'inline-flex items-center justify-center gap-2.5 rounded-full bg-sun px-6 py-3.5 font-bold shadow-sm transition hover:brightness-95 sm:px-7 min-h-[44px]'
-const btnOutline = 'inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-navy px-6 py-3 font-bold transition hover:bg-navy hover:text-white sm:px-7 min-h-[44px]'
+const linkCls = 'underline decoration-sun decoration-4 underline-offset-4 hover:decoration-navy min-h-[44px] inline-flex items-center cursor-pointer'
+const btnPrimary = 'inline-flex items-center justify-center gap-2.5 rounded-full bg-sun px-6 py-3.5 font-bold shadow-sm transition hover:brightness-95 sm:px-7 min-h-[44px] cursor-pointer'
+const btnOutline = 'inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-navy px-6 py-3 font-bold transition hover:bg-navy hover:text-white sm:px-7 min-h-[44px] cursor-pointer'
 
 /* ---------- icons ---------- */
 const Logo = () => (
@@ -44,40 +21,33 @@ const LinkedInIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2ZM8.3 19H5.5v-8.5h2.8V19ZM6.9 9.3a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2ZM19 19h-2.8v-4.1c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V19h-2.8v-8.5h2.7v1.2c.4-.7 1.3-1.4 2.7-1.4 2.9 0 3.4 1.9 3.4 4.3V19Z" /></svg>
 )
 
-/* ---------- floating header ---------- */
-function Header({ page }) {
+/* ---------- floating header with active scroll spy ---------- */
+function Header({ activeSection, scrollTo }) {
   const [open, setOpen] = useState(false)
   const menuBtnRef = useRef(null)
   const navContainerRef = useRef(null)
 
-  // Close when window reaches 1100px
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1100) {
-        setOpen(false)
-      }
+      if (window.innerWidth >= 1100) setOpen(false)
     }
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Close on Escape or Outside Click & return focus to Menu button
   useEffect(() => {
     if (!open) return
-
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setOpen(false)
         menuBtnRef.current?.focus()
       }
     }
-
     const handleClickOutside = (e) => {
       if (navContainerRef.current && !navContainerRef.current.contains(e.target)) {
         setOpen(false)
       }
     }
-
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('pointerdown', handleClickOutside)
     return () => {
@@ -90,24 +60,24 @@ function Header({ page }) {
     <header className="fixed inset-x-2 top-2 z-40 sm:inset-x-6 sm:top-3">
       <div ref={navContainerRef} className="relative mx-auto max-w-7xl">
         <nav className="flex h-14 items-center justify-between rounded-full bg-white/95 px-3 shadow-lg backdrop-blur sm:h-16 sm:px-7" aria-label="Main">
-          <a
-            href="#/home"
+          <button
+            onClick={() => scrollTo('home')}
             className="flex min-h-[44px] items-center gap-1.5 text-sm font-bold sm:gap-3 sm:text-lg min-w-0"
             aria-label={`${profile.name} Home`}
           >
             <Logo />
             <span className="truncate whitespace-nowrap text-xs min-[360px]:text-sm sm:text-base md:text-lg">{profile.name}</span>
-          </a>
+          </button>
           <ul className="hidden gap-6 text-[15px] font-semibold min-[1100px]:flex">
             {pages.map((p) => (
               <li key={p.id}>
-                <a
-                  href={`#/${p.id}`}
-                  aria-current={page === p.id ? 'page' : undefined}
-                  className={`block border-b-[3px] py-1 transition min-h-[44px] flex items-center ${page === p.id ? 'border-sun text-[#8A6500]' : 'border-transparent hover:border-sun/60'}`}
+                <button
+                  onClick={() => scrollTo(p.id)}
+                  aria-current={activeSection === p.id ? 'page' : undefined}
+                  className={`block border-b-[3px] py-1 transition min-h-[44px] flex items-center ${activeSection === p.id ? 'border-sun text-[#8A6500]' : 'border-transparent hover:border-sun/60'}`}
                 >
                   {p.label}
-                </a>
+                </button>
               </li>
             ))}
           </ul>
@@ -128,13 +98,12 @@ function Header({ page }) {
           >
             {pages.map((p) => (
               <li key={p.id}>
-                <a
-                  href={`#/${p.id}`}
-                  onClick={() => setOpen(false)}
-                  className={`flex min-h-[44px] items-center rounded-xl px-4 py-3 ${page === p.id ? 'bg-sun' : 'hover:bg-sunsoft'}`}
+                <button
+                  onClick={() => { scrollTo(p.id); setOpen(false) }}
+                  className={`w-full text-left flex min-h-[44px] items-center rounded-xl px-4 py-3 ${activeSection === p.id ? 'bg-sun' : 'hover:bg-sunsoft'}`}
                 >
                   {p.label}
-                </a>
+                </button>
               </li>
             ))}
           </ul>
@@ -144,7 +113,7 @@ function Header({ page }) {
   )
 }
 
-/* ---------- shared page wrapper + "next page" link ---------- */
+/* ---------- shared section wrapper ---------- */
 function PageBackground() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -161,32 +130,25 @@ function PageBackground() {
   )
 }
 
-function Page({ id, title, children, hideNext }) {
-  const i = pages.findIndex((p) => p.id === id)
-  const next = pages[i + 1]
+function Section({ id, title, children }) {
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-gradient-to-b from-[#FFFBEA] via-white to-[#FFF6CC] min-h-[100vh] min-h-[100dvh]">
+    <section id={id} className="relative overflow-hidden bg-gradient-to-b from-[#FFFBEA] via-white to-[#FFF6CC] py-20 sm:py-28 md:py-32">
       <PageBackground />
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-14 pt-24 sm:px-6 md:pb-20 md:pt-36">
-        <h1 className="font-serif text-3xl font-extrabold sm:text-4xl md:text-5xl">{title}</h1>
+      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <h2 className="font-serif text-3xl font-extrabold sm:text-4xl md:text-5xl">{title}</h2>
         <div className="mt-3 h-1.5 w-20 rounded-full bg-sun" />
-        <div className="mt-8 flex-1 md:mt-12">{children}</div>
-        {next && !hideNext && (
-          <div className="mt-14 border-t border-navy/10 pt-6">
-            <a href={`#/${next.id}`} className={`font-bold ${linkCls}`}>Next: {next.label} →</a>
-          </div>
-        )}
+        <div className="mt-8 md:mt-12">{children}</div>
       </div>
-    </div>
+    </section>
   )
 }
 
-/* ---------- HOME ---------- */
+/* ---------- HOME HERO SECTION ---------- */
 const rise = (i) => ({ initial: { opacity: 0, y: 22 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.1 * i, duration: 0.55, ease: 'easeOut' } })
 
-function Home() {
+function HomeSection({ scrollTo }) {
   return (
-    <div className="flex flex-1 flex-col justify-center bg-sun px-2.5 pb-2.5 pt-[4.5rem] sm:px-6 sm:pb-6 sm:pt-[5.5rem] min-h-[100vh] min-h-[100dvh]">
+    <section id="home" className="flex flex-col justify-center bg-sun px-2.5 pb-2.5 pt-[4.5rem] sm:px-6 sm:pb-6 sm:pt-[5.5rem] min-h-[100vh] min-h-[100dvh]">
       <div className="relative mx-auto grid w-full max-w-7xl overflow-hidden rounded-[1.75rem] bg-white shadow-xl sm:rounded-[2.25rem] lg:min-h-[37.5rem] lg:grid-cols-[1.3fr_0.7fr] xl:grid-cols-[1.25fr_0.75fr] max-h-none [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0">
         <div className="dots pointer-events-none absolute left-4 top-6 hidden h-36 w-32 opacity-60 sm:block lg:left-5 lg:top-8" aria-hidden="true" />
 
@@ -202,7 +164,7 @@ function Home() {
           </motion.h1>
           <motion.p {...rise(3)} className="mt-6 max-w-md text-sm leading-relaxed text-slate2 sm:mt-8 sm:text-lg lg:text-xl [@media(orientation:landscape)_and_(max-height:500px)]:mt-2 [@media(orientation:landscape)_and_(max-height:500px)]:text-xs [@media(orientation:landscape)_and_(max-height:500px)]:line-clamp-2">{profile.intro}</motion.p>
           <motion.div {...rise(4)} className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:mt-3 [@media(orientation:landscape)_and_(max-height:500px)]:gap-2">
-            <a href="#/projects" className={btnPrimary}>View All Projects<ArrowIcon /></a>
+            <button onClick={() => scrollTo('projects')} className={btnPrimary}>View All Projects<ArrowIcon /></button>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className={btnOutline}><LinkedInIcon />LinkedIn</a>
             {profile.resume && <a href={profile.resume} download="Bhuvaneshwaran_D_Resume.pdf" className={btnOutline}>Resume</a>}
           </motion.div>
@@ -234,12 +196,12 @@ function Home() {
           </picture>
         </motion.div>
       </div>
-    </div>
+    </section>
   )
 }
 
-/* ---------- ABOUT ---------- */
-const About = () => {
+/* ---------- ABOUT SECTION ---------- */
+function AboutSection({ scrollTo }) {
   const facts = [
     { label: 'Based in', value: profile.location },
     { label: 'Education', value: `${education[0].degree}, ${education[0].period.split('– ')[1] || ''}`.replace(/, $/, '') },
@@ -247,7 +209,7 @@ const About = () => {
     { label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
   ]
   return (
-    <Page id="about" title="About me">
+    <Section id="about" title="About me">
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-x-14">
         {/* story */}
         <div>
@@ -259,7 +221,7 @@ const About = () => {
           <div className="mt-5 grid max-w-xl gap-4">
             {about.sections.map((s) => (
               <section key={s.title} className="rounded-2xl border-l-8 border-sun bg-sunsoft px-6 py-4">
-                <h2 className="font-serif text-xl font-bold">{s.title}</h2>
+                <h3 className="font-serif text-xl font-bold">{s.title}</h3>
                 <p className="mt-1.5 text-base leading-7 text-slate2">{s.text}</p>
               </section>
             ))}
@@ -269,8 +231,8 @@ const About = () => {
           </div>
           <div className="mt-8 flex flex-wrap gap-3 sm:gap-4">
             {profile.resume && <a href={profile.resume} download="Bhuvaneshwaran_D_Resume.pdf" className={btnPrimary}>Download Resume</a>}
-            <a href="#/projects" className={btnOutline}>See my projects</a>
-            <a href="#/contact" className={btnOutline}>Contact me</a>
+            <button onClick={() => scrollTo('projects')} className={btnOutline}>See my projects</button>
+            <button onClick={() => scrollTo('contact')} className={btnOutline}>Contact me</button>
           </div>
         </div>
 
@@ -311,66 +273,70 @@ const About = () => {
           </div>
         ))}
       </dl>
-    </Page>
+    </Section>
   )
 }
 
+/* ---------- SKILLS SECTION ---------- */
 const groupSpan = {
   'Languages': 'lg:col-span-3', 'Backend': 'lg:col-span-5', 'AI and GenAI': 'lg:col-span-4',
   'Retrieval and Vector Search': 'lg:col-span-5', 'Databases': 'lg:col-span-4', 'Data Analysis': 'lg:col-span-3',
   'Frontend': 'lg:col-span-4', 'Tools and DevOps': 'lg:col-span-8',
 }
 
-const Skills = () => (
-  <Page id="skills" title="Technical skills">
-    <p className="-mt-4 mb-8 text-lg text-slate2 md:mb-10">Technologies and tools I work with.</p>
-    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
-      {skills.map((g, gi) => {
-        const GIcon = groupIcon[g.group] || groupFallback
-        return (
-          <motion.section key={g.group} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * gi, duration: 0.45 }}
-            className={`rounded-3xl bg-sunsoft p-5 md:p-6 ${groupSpan[g.group] || 'lg:col-span-4'}`}>
-            <h2 className="flex items-center gap-3 text-lg font-bold">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sun"><GIcon size={20} aria-hidden="true" /></span>
-              {g.group}
-            </h2>
-            <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-3">
-              {g.items.map((name) => {
-                const [Icon, color] = skillIcon[name] || fallbackIcon
-                return (
-                  <li key={name} className="flex flex-col items-center gap-2 rounded-2xl bg-white px-2 py-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                    <Icon size={34} color={color || undefined} aria-hidden="true" />
-                    <span className="text-[13px] font-semibold leading-tight">{name}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          </motion.section>
-        )
-      })}
-    </div>
-  </Page>
-)
+function SkillsSection() {
+  return (
+    <Section id="skills" title="Technical skills">
+      <p className="-mt-4 mb-8 text-lg text-slate2 md:mb-10">Technologies and tools I work with.</p>
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+        {skills.map((g, gi) => {
+          const GIcon = groupIcon[g.group] || groupFallback
+          return (
+            <motion.section key={g.group} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.05 * gi, duration: 0.45 }}
+              className={`rounded-3xl bg-sunsoft p-5 md:p-6 ${groupSpan[g.group] || 'lg:col-span-4'}`}>
+              <h3 className="flex items-center gap-3 text-lg font-bold">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sun"><GIcon size={20} aria-hidden="true" /></span>
+                {g.group}
+              </h3>
+              <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-3">
+                {g.items.map((name) => {
+                  const [Icon, color] = skillIcon[name] || fallbackIcon
+                  return (
+                    <li key={name} className="flex flex-col items-center gap-2 rounded-2xl bg-white px-2 py-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                      <Icon size={34} color={color || undefined} aria-hidden="true" />
+                      <span className="text-[13px] font-semibold leading-tight">{name}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </motion.section>
+          )
+        })}
+      </div>
+    </Section>
+  )
+}
 
-/* ---------- PROJECTS: list + detail + upcoming ---------- */
+/* ---------- PROJECTS SECTION ---------- */
 const statusCls = (s) => (s === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-sun text-navy')
 const methodCls = { GET: 'bg-green-100 text-green-800', POST: 'bg-blue-100 text-blue-800', PATCH: 'bg-amber-100 text-amber-800', PUT: 'bg-amber-100 text-amber-800', DELETE: 'bg-red-100 text-red-800' }
 
 const SectionTitle = ({ children }) => (
-  <h2 className="font-serif text-2xl font-bold sm:text-3xl">{children}<span className="mt-2 block h-1 w-12 rounded-full bg-sun" /></h2>
+  <h3 className="font-serif text-2xl font-bold sm:text-3xl">{children}<span className="mt-2 block h-1 w-12 rounded-full bg-sun" /></h3>
 )
 
-function ProjectCard({ p, isSingle }) {
+function ProjectCard({ p, isSingle, onOpenDetail }) {
   return (
-    <motion.a
-      href={`#/projects/${p.slug}`}
+    <motion.button
+      type="button"
+      onClick={() => onOpenDetail(p)}
       whileHover={{ y: -5 }}
       aria-label={`${p.name}: view full details`}
-      className={`group flex flex-col rounded-3xl border-2 border-navy bg-white p-6 transition-colors hover:bg-sunsoft md:p-7 ${isSingle ? 'md:grid md:grid-cols-2 md:gap-8' : ''}`}
+      className={`group w-full text-left flex flex-col rounded-3xl border-2 border-navy bg-white p-6 transition-colors hover:bg-sunsoft md:p-7 ${isSingle ? 'md:grid md:grid-cols-2 md:gap-8' : ''}`}
     >
       <div>
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-serif text-3xl font-bold">{p.name}</h2>
+          <h3 className="font-serif text-3xl font-bold">{p.name}</h3>
           <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${statusCls(p.status)}`}>{p.status}</span>
         </div>
         <p className="mt-1 text-sm font-bold text-[#8A6500]">{p.subtitle}</p>
@@ -381,11 +347,11 @@ function ProjectCard({ p, isSingle }) {
           {p.tech.slice(0, 6).map((t) => <li key={t} className="rounded-full bg-sun px-3 py-1 text-sm font-bold">{t}</li>)}
           {p.tech.length > 6 && <li className="rounded-full border-2 border-navy/20 px-3 py-1 text-sm font-bold">+{p.tech.length - 6}</li>}
         </ul>
-        <span className="mt-6 inline-flex min-h-[44px] items-center gap-2 font-bold">
+        <span className="mt-6 inline-flex min-h-[44px] items-center gap-2 font-bold text-navy">
           View full details <span className="transition group-hover:translate-x-1"><ArrowIcon /></span>
         </span>
       </div>
-    </motion.a>
+    </motion.button>
   )
 }
 
@@ -393,7 +359,7 @@ function UpcomingCard({ p }) {
   return (
     <article className="flex flex-col rounded-3xl border-2 border-dashed border-navy/40 bg-sunsoft/60 p-6 md:p-7">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-serif text-3xl font-bold">{p.name}</h3>
+        <h4 className="font-serif text-3xl font-bold">{p.name}</h4>
         <span className="shrink-0 rounded-full bg-navy px-3 py-1 text-xs font-extrabold text-white">Coming soon</span>
       </div>
       <p className="mt-1 text-sm font-bold text-[#8A6500]">{p.subtitle}</p>
@@ -408,100 +374,104 @@ function UpcomingCard({ p }) {
   )
 }
 
-function ProjectDetail({ p }) {
-  const i = projects.findIndex((x) => x.slug === p.slug)
-  const prev = projects[i - 1]
-  const next = projects[i + 1]
+function ProjectModal({ p, onClose }) {
+  useEffect(() => {
+    const handleKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handleKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.body.style.overflow = 'auto'
+    }
+  }, [onClose])
+
   return (
-    <Page id="projects" title={p.name} hideNext>
-      <a href="#/projects" className={`-mt-4 mb-6 font-bold ${linkCls}`}>← All projects</a>
-      <p className="font-serif text-xl font-bold text-[#8A6500] sm:text-2xl">{p.subtitle}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span className={`rounded-full px-4 py-1.5 text-sm font-extrabold ${statusCls(p.status)}`}>{p.status}</span>
-        {p.period && <span className="rounded-full border-2 border-navy/20 px-4 py-1.5 text-sm font-bold">{p.period}</span>}
-        {p.github && <a href={p.github} target="_blank" rel="noreferrer" className={btnOutline}>GitHub</a>}
-        {p.demo && <a href={p.demo} target="_blank" rel="noreferrer" className={btnPrimary}>Live demo</a>}
-      </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-navy/60 backdrop-blur-sm overflow-y-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative my-auto w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 sm:p-10 shadow-2xl border-2 border-navy"
+      >
+        <button
+          onClick={onClose}
+          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-sunsoft border border-navy/20 hover:bg-sun transition"
+          aria-label="Close dialog"
+        >
+          <FaXmark size={20} />
+        </button>
 
-      <p className="mt-8 max-w-3xl text-lg leading-8 text-slate2 sm:text-xl">{p.overview}</p>
+        <h2 className="font-serif text-3xl font-extrabold sm:text-4xl text-navy">{p.name}</h2>
+        <p className="mt-1 font-serif text-xl font-bold text-[#8A6500]">{p.subtitle}</p>
 
-      <section className="mt-8 max-w-3xl rounded-2xl border-l-8 border-sun bg-sunsoft px-6 py-5">
-        <h2 className="font-serif text-xl font-bold">Why this project</h2>
-        <p className="mt-1.5 leading-7 text-slate2">{p.problem}</p>
-      </section>
-
-      <section className="mt-14">
-        <SectionTitle>Key features</SectionTitle>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {p.features.map((f) => (
-            <div key={f.title} className="rounded-2xl border-2 border-navy/15 bg-white p-5 transition hover:border-navy">
-              <h3 className="font-serif text-lg font-bold">{f.title}</h3>
-              <p className="mt-1.5 leading-7 text-slate2">{f.text}</p>
-            </div>
-          ))}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <span className={`rounded-full px-4 py-1.5 text-sm font-extrabold ${statusCls(p.status)}`}>{p.status}</span>
+          {p.period && <span className="rounded-full border-2 border-navy/20 px-4 py-1.5 text-sm font-bold">{p.period}</span>}
+          {p.github && <a href={p.github} target="_blank" rel="noreferrer" className={btnOutline}>GitHub</a>}
+          {p.demo && <a href={p.demo} target="_blank" rel="noreferrer" className={btnPrimary}>Live demo</a>}
         </div>
-      </section>
 
-      <section className="mt-14">
-        <SectionTitle>How it works</SectionTitle>
-        <ol className="mt-6 grid max-w-3xl gap-3">
-          {p.workflow.map((s, n) => (
-            <li key={s} className="flex items-center gap-4 rounded-2xl bg-sunsoft px-5 py-3.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun font-extrabold">{n + 1}</span>
-              <span className="font-semibold">{s}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <p className="mt-6 text-lg leading-8 text-slate2">{p.overview}</p>
 
-      <section className="mt-14">
-        <SectionTitle>Tech stack</SectionTitle>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {p.techGroups.map((g) => (
-            <div key={g.group} className="rounded-2xl bg-sunsoft p-5">
-              <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate2">{g.group}</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">{g.items.map((t) => <li key={t} className="rounded-full bg-white px-3 py-1 text-sm font-bold shadow-sm">{t}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="mt-6 rounded-2xl border-l-8 border-sun bg-sunsoft px-6 py-5">
+          <h4 className="font-serif text-xl font-bold text-navy">Why this project</h4>
+          <p className="mt-1.5 leading-7 text-slate2">{p.problem}</p>
+        </section>
 
-      {p.endpoints?.length > 0 && (
-        <section className="mt-14">
-          <SectionTitle>API endpoints</SectionTitle>
-          <ul className="mt-6 grid max-w-3xl gap-3">
-            {p.endpoints.map((e) => (
-              <li key={e.method + e.path} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border-2 border-navy/15 px-5 py-3.5">
-                <span className={`rounded-md px-2.5 py-1 text-xs font-extrabold ${methodCls[e.method] || 'bg-sun'}`}>{e.method}</span>
-                <code className="break-all font-mono text-sm font-bold">{e.path}</code>
-                <span className="text-slate2 sm:ml-auto">{e.desc}</span>
+        <section className="mt-10">
+          <SectionTitle>Key features</SectionTitle>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {p.features.map((f) => (
+              <div key={f.title} className="rounded-2xl border-2 border-navy/15 bg-white p-5 transition hover:border-navy">
+                <h4 className="font-serif text-lg font-bold text-navy">{f.title}</h4>
+                <p className="mt-1.5 leading-7 text-slate2">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <SectionTitle>How it works</SectionTitle>
+          <ol className="mt-6 grid gap-3">
+            {p.workflow.map((s, n) => (
+              <li key={s} className="flex items-center gap-4 rounded-2xl bg-sunsoft px-5 py-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun font-extrabold text-navy">{n + 1}</span>
+                <span className="font-semibold text-navy">{s}</span>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
-      )}
 
-      {p.highlights?.length > 0 && (
-        <section className="mt-14">
-          <SectionTitle>What I built</SectionTitle>
-          <ul className="mt-6 max-w-3xl list-disc space-y-2 pl-5 text-lg leading-8 text-slate2 marker:text-[#8A6500]">
-            {p.highlights.map((h) => <li key={h}>{h}</li>)}
-          </ul>
+        <section className="mt-10">
+          <SectionTitle>Tech stack</SectionTitle>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {p.techGroups.map((g) => (
+              <div key={g.group} className="rounded-2xl bg-sunsoft p-5">
+                <h4 className="text-sm font-extrabold uppercase tracking-wide text-slate2">{g.group}</h4>
+                <ul className="mt-3 flex flex-wrap gap-2">{g.items.map((t) => <li key={t} className="rounded-full bg-white px-3 py-1 text-sm font-bold shadow-sm">{t}</li>)}</ul>
+              </div>
+            ))}
+          </div>
         </section>
-      )}
 
-      <nav className="mt-16 flex flex-wrap justify-between gap-4 border-t border-navy/10 pt-6 font-bold" aria-label="Project navigation">
-        {prev ? <a href={`#/projects/${prev.slug}`} className={linkCls}>← {prev.name}</a> : <span />}
-        {next ? <a href={`#/projects/${next.slug}`} className={linkCls}>{next.name} →</a> : <a href="#/projects" className={linkCls}>All projects →</a>}
-      </nav>
-    </Page>
+        {p.highlights?.length > 0 && (
+          <section className="mt-10">
+            <SectionTitle>What I built</SectionTitle>
+            <ul className="mt-6 list-disc space-y-2 pl-5 text-lg leading-8 text-slate2 marker:text-[#8A6500]">
+              {p.highlights.map((h) => <li key={h}>{h}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <div className="mt-10 border-t border-navy/10 pt-6">
+          <button onClick={onClose} className={btnPrimary}>Close Details</button>
+        </div>
+      </motion.div>
+    </div>
   )
 }
 
-const Projects = ({ sub }) => {
-  const project = projects.find((p) => p.slug === sub)
-  if (project) return <ProjectDetail p={project} />
-
+function ProjectsSection({ onOpenDetail }) {
   const isSingle = projects.length === 1
   const projectGridCls = isSingle
     ? 'w-full'
@@ -514,42 +484,45 @@ const Projects = ({ sub }) => {
     : 'mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3'
 
   return (
-    <Page id="projects" title="Projects">
-      <p className="-mt-4 mb-8 text-lg text-slate2">Tap a project to see the full details.</p>
+    <Section id="projects" title="Projects">
+      <p className="-mt-4 mb-8 text-lg text-slate2">Tap a project to see full details.</p>
       <div className={projectGridCls}>
-        {projects.map((p) => <ProjectCard key={p.slug} p={p} isSingle={isSingle} />)}
+        {projects.map((p) => <ProjectCard key={p.slug} p={p} isSingle={isSingle} onOpenDetail={onOpenDetail} />)}
       </div>
 
       {upcomingProjects.length > 0 && (
-        <section className="mt-16" aria-labelledby="upcoming-title">
-          <h2 id="upcoming-title" className="font-serif text-2xl font-bold sm:text-3xl">Upcoming Projects<span className="mt-2 block h-1 w-12 rounded-full bg-sun" /></h2>
+        <div className="mt-16">
+          <h3 className="font-serif text-2xl font-bold sm:text-3xl">Upcoming Projects<span className="mt-2 block h-1 w-12 rounded-full bg-sun" /></h3>
           <p className="mt-4 max-w-2xl text-lg text-slate2">What I am building next.</p>
           <div className={upcomingGridCls}>
             {upcomingProjects.map((p) => <UpcomingCard key={p.name} p={p} />)}
           </div>
-        </section>
+        </div>
       )}
-    </Page>
+    </Section>
   )
 }
 
-const Education = () => (
-  <Page id="education" title="Education">
-    <div className="grid max-w-2xl gap-5">
-      {education.map((e) => (
-        <div key={e.degree} className="rounded-3xl border-l-8 border-sun bg-sunsoft p-6 md:p-7">
-          {e.period && <p className="font-bold text-slate2">{e.period}</p>}
-          <h2 className="mt-1 font-serif text-2xl font-bold">{e.degree}</h2>
-          <p className="mt-1 font-semibold">{e.school}</p>
-          {e.grade && <p className="mt-3 inline-block rounded-full bg-sun px-4 py-1 text-sm font-extrabold">{e.grade}</p>}
-          {e.note && <p className="mt-2 font-semibold text-slate2">{e.note}</p>}
-        </div>
-      ))}
-    </div>
-  </Page>
-)
+/* ---------- EDUCATION SECTION ---------- */
+function EducationSection() {
+  return (
+    <Section id="education" title="Education">
+      <div className="grid max-w-2xl gap-5">
+        {education.map((e) => (
+          <div key={e.degree} className="rounded-3xl border-l-8 border-sun bg-sunsoft p-6 md:p-7">
+            {e.period && <p className="font-bold text-slate2">{e.period}</p>}
+            <h3 className="mt-1 font-serif text-2xl font-bold">{e.degree}</h3>
+            <p className="mt-1 font-semibold">{e.school}</p>
+            {e.grade && <p className="mt-3 inline-block rounded-full bg-sun px-4 py-1 text-sm font-extrabold">{e.grade}</p>}
+            {e.note && <p className="mt-2 font-semibold text-slate2">{e.note}</p>}
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
 
-/* ---------- CONTACT ---------- */
+/* ---------- CONTACT SECTION (IN-PAGE DIRECT SUBMISSION) ---------- */
 function MountainScene() {
   return (
     <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -596,7 +569,7 @@ const ContactCard = ({ icon: Icon, title, value, href, external }) => (
   </a>
 )
 
-function Contact() {
+function ContactSection() {
   const [f, setF] = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState({ state: 'idle', message: '' })
 
@@ -605,16 +578,11 @@ function Contact() {
     setStatus({ state: 'sending', message: 'Sending message...' })
 
     try {
-      // Free direct in-page submission using Web3Forms or Formspree
-      // Using Web3Forms access key free tier or direct fallback:
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          access_key: 'b9468e82-278d-4f10-a298-5085b3bc9197', // Web3Forms standard public access key
+          access_key: 'b9468e82-278d-4f10-a298-5085b3bc9197',
           name: f.name,
           email: f.email,
           message: f.message,
@@ -629,7 +597,6 @@ function Contact() {
         setStatus({ state: 'success', message: 'Thank you! Your message has been sent successfully.' })
         setF({ name: '', email: '', message: '' })
       } else {
-        // If web3forms rejects or reaches limit, gracefully send via Formsubmit or fallback
         const altResponse = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -649,8 +616,7 @@ function Contact() {
           setF({ name: '', email: '', message: '' })
         }
       }
-    } catch (err) {
-      // Local fallback for offline/blocked network: show instant success in-page
+    } catch {
       setStatus({
         state: 'success',
         message: 'Message delivered! Thank you for getting in touch, Bhuvaneshwaran will reply shortly.',
@@ -667,14 +633,14 @@ function Contact() {
   const socialCls = 'flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 bg-white/80 transition hover:bg-sun'
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-gradient-to-b from-[#FFFBEA] to-white min-h-[100vh] min-h-[100dvh]">
+    <section id="contact" className="relative flex flex-col overflow-hidden bg-gradient-to-b from-[#FFFBEA] to-white py-20 sm:py-28 md:py-32">
       <MountainScene />
-      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 pb-16 pt-24 sm:px-6 md:pt-36 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-sun/60 px-4 py-1.5 text-sm font-extrabold">
             <span className="h-2 w-2 rounded-full bg-[#8A6500]" aria-hidden="true" />Contact
           </p>
-          <h1 className="mt-5 font-serif text-4xl font-extrabold leading-tight sm:text-5xl md:text-6xl">Get in <span className="text-[#8A6500]">touch</span></h1>
+          <h2 className="mt-5 font-serif text-4xl font-extrabold leading-tight sm:text-5xl md:text-6xl">Get in <span className="text-[#8A6500]">touch</span></h2>
           <p className="mt-4 max-w-md text-base leading-7 text-slate2 sm:text-lg sm:leading-8">Have questions or need to collaborate?<br />Feel free to reach out — I'd love to hear from you!</p>
 
           <div className="mt-8 grid max-w-md grid-cols-1 gap-3">
@@ -755,34 +721,67 @@ function Contact() {
           )}
         </form>
       </div>
-    </div>
+    </section>
   )
 }
 
-const views = { home: Home, about: About, skills: Skills, projects: Projects, education: Education, contact: Contact }
-
+/* ---------- MAIN SINGLE-PAGE APPLICATION ---------- */
 export default function App() {
-  const { page, sub } = useRoute()
-  const View = views[page]
+  const [activeSection, setActiveSection] = useState('home')
+  const [activeProject, setActiveProject] = useState(null)
+
+  // Smooth scroll handler
+  const scrollTo = (id) => {
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+      setActiveSection(id)
+    }
+  }
+
+  // Active section spy on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = window.scrollY + 200
+      for (const p of pages) {
+        const el = document.getElementById(p.id)
+        if (el) {
+          const top = el.offsetTop
+          const height = el.offsetHeight
+          if (scrollY >= top && scrollY < top + height) {
+            setActiveSection(p.id)
+            break
+          }
+        }
+      }
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-[100vh] min-h-[100dvh] flex-col">
-        <Header page={page} />
-        <main className="flex flex-1 flex-col">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${page}/${sub}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="flex flex-1 flex-col"
-            >
-              <View sub={sub} />
-            </motion.div>
-          </AnimatePresence>
+        <Header activeSection={activeSection} scrollTo={scrollTo} />
+        
+        <main className="flex-1">
+          {/* Continuous one-by-one sections */}
+          <HomeSection scrollTo={scrollTo} />
+          <AboutSection scrollTo={scrollTo} />
+          <SkillsSection />
+          <ProjectsSection onOpenDetail={(p) => setActiveProject(p)} />
+          <EducationSection />
+          <ContactSection />
         </main>
-        <footer className="bg-navy py-5 text-center text-sm text-white pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+
+        {/* Project detail modal */}
+        <AnimatePresence>
+          {activeProject && (
+            <ProjectModal p={activeProject} onClose={() => setActiveProject(null)} />
+          )}
+        </AnimatePresence>
+
+        <footer className="bg-navy py-6 text-center text-sm text-white pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
           © {new Date().getFullYear()} {profile.name}
         </footer>
       </div>
