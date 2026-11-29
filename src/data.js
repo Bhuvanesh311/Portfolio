@@ -19,7 +19,7 @@ export const profile = {
   phoneDisplay: '+91 63830 68103',
   github: 'https://github.com/Bhuvanesh311',                                   // TODO: add your GitHub URL, e.g. 'https://github.com/yourname'
   linkedin: 'https://www.linkedin.com/in/bhuvaneshwaran3',
-  resume: 'public/Bhuvaneshwaran_Resume.pdf', // TODO: add your resume URL, e.g. 'public/resume.pdf'
+  resume: `${import.meta.env.BASE_URL}Bhuvaneshwaran_Python.pdf`, // TODO: add your resume URL, e.g. 'public/resume.pdf'
   openToWork: 'Open to Python, Backend and AI engineering roles.',
 }
 
@@ -121,10 +121,48 @@ export const projects = [
       'RAG pipeline with chunking, embeddings, ChromaDB and similarity search.',
       'Three agents: API planner, schema analyzer and documentation generator.',
     ],
+    agentic: {
+      title: 'Agentic AI process',
+      summary: 'Once retrieval returns evidence, three specialised agents run in sequence. Each has one job and passes structured output to the next, so the final documentation stays grounded in the source documents.',
+      agents: [
+        {
+          name: 'API Planner',
+          role: 'Decides which endpoints, resources and sections the documentation needs.',
+          input: 'User question and retrieved evidence from ChromaDB',
+          output: 'A structured plan of what to document',
+        },
+        {
+          name: 'Schema Analyzer',
+          role: 'Extracts request and response schemas, parameters and error formats from the evidence.',
+          input: 'Planner output and document chunks',
+          output: 'Validated schema objects',
+        },
+        {
+          name: 'Documentation Generator',
+          role: 'Turns the validated schemas into readable API documentation.',
+          input: 'Schemas from the analyzer',
+          output: 'Final API documentation',
+        },
+      ],
+      flow: [
+        'Retrieval layer returns scoped evidence',
+        'Planner builds the documentation plan',
+        'Schema Analyzer extracts and validates schemas',
+        'Generator writes the documentation from the validated schemas',
+        'Result is saved and shown in the React interface',
+      ],
+      used: [
+        { title: 'RAG grounding', text: 'Agents work from retrieved evidence, which reduces made-up endpoints.' },
+        { title: 'Structured outputs', text: 'Pydantic models enforce each agent\'s output format.' },
+        { title: 'Single-purpose agents', text: 'Each agent has a narrow role, which keeps outputs focused and easy to debug.' },
+        { title: 'Vector search', text: 'ChromaDB similarity search supplies the evidence for every step.' },
+      ],
+    },
     github: '', demo: '',
   },
+];
+
   
-]
 
 //   {
 //     slug: 'alpha-ledger',

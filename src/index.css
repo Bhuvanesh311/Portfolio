@@ -1,18 +1,99 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
-body { @apply font-sans text-navy bg-white antialiased; overflow-x: hidden; }
-:focus-visible { outline: 3px solid #0F1B4C; outline-offset: 3px; }
-.dots { background-image: radial-gradient(#FFD42E 2.2px, transparent 2.4px); background-size: 22px 22px; }
-/* soften the photo's hard yellow edges so it blends into the blob */
-.photo-mask { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%); }
-@media (min-width: 1024px) {
-  .photo-mask { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%); mask-image: linear-gradient(to right, transparent 0, #000 12%); }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  font-size: 100%;
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-@keyframes bird { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(18px, -10px); } }
-.bird { animation: bird 9s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .bird { animation: none; } }
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
 
+@media (min-width: 2560px) {
+  html {
+    font-size: 137.5%;
+  }
+}
+
+body {
+  @apply font-sans text-navy bg-white antialiased;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 3px solid #0F1B4C;
+  outline-offset: 3px;
+}
+
+.dots {
+  background-image: radial-gradient(#FFD42E 2.2px, transparent 2.4px);
+  background-size: 22px 22px;
+}
+
+/* soften the photo's hard yellow edges so it blends into the blob */
+.photo-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+@media (min-width: 1024px) {
+  .photo-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%);
+    mask-image: linear-gradient(to right, transparent 0, #000 12%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@keyframes bird {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(18px, -10px); }
+}
+
+.bird {
+  animation: bird 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bird {
+    animation: none;
+  }
+}
+
+/* animated page background */
+.bg-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  animation: drift 18s ease-in-out infinite;
+}
+
+.bg-float {
+  position: absolute;
+  animation: floaty 10s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.08); }
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-18px) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-blob, .bg-float {
+    animation: none;
+  }
+}
