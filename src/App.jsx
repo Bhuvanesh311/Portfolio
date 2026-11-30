@@ -3,6 +3,7 @@ import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import { profile, pages, about, skills, projects, upcomingProjects, education } from './data.js'
 import { skillIcon, fallbackIcon, groupIcon, groupFallback } from './skillIcons.jsx'
 import { FaGithub, FaLinkedinIn, FaEnvelope, FaPhone, FaLocationDot, FaPaperPlane, FaXmark } from 'react-icons/fa6'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 
 const linkCls = 'underline decoration-sun decoration-4 underline-offset-4 hover:decoration-navy min-h-[44px] inline-flex items-center cursor-pointer'
 const btnPrimary = 'inline-flex items-center justify-center gap-2.5 rounded-full bg-sun px-6 py-3.5 font-bold shadow-sm transition hover:brightness-95 sm:px-7 min-h-[44px] cursor-pointer'
@@ -784,6 +785,7 @@ export default function App() {
         <footer className="bg-navy py-6 text-center text-sm text-white pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
           © {new Date().getFullYear()} {profile.name}
         </footer>
+        <SpeedInsights />
       </div>
     </MotionConfig>
   )
